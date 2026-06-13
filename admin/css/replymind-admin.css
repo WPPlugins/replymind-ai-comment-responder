@@ -1,0 +1,93 @@
+/* ReplyMind admin styles */
+
+/* Comment row action links and status pills */
+.replymind-action-link { font-weight: 600; }
+
+.replymind-status {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.replymind-status-generated { background: #eaf6e9; color: #1f7a1f; border: 1px solid #c7e6c2; }
+.replymind-status-draft     { background: #fff7df; color: #856404; border: 1px solid #ffe8a1; }
+.replymind-status-error     {
+    background: #f8d7da;
+    color: #842029;
+    border: 1px solid #f5c2c7;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: help;
+}
+.replymind-status-none      { color: #6c757d; }
+
+.replymind-draft-preview {
+    margin: 5px 0 0;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-style: italic;
+    color: #3c434a;
+    background: #fffbf0;
+    border-left: 3px solid #dba617;
+    max-width: 280px;
+    word-wrap: break-word;
+    white-space: normal;
+}
+
+/* Modal editor for AI drafts */
+#replymind-modal-wrap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#replymind-modal {
+    background: #fff;
+    border-radius: 4px;
+    padding: 24px;
+    width: 620px;
+    max-width: 92vw;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+    position: relative;
+}
+
+#replymind-modal h3 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #1d2327;
+}
+
+#replymind-modal-ta {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 13px;
+    padding: 8px;
+    border: 1px solid #8c8f94;
+    border-radius: 3px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.replymind-modal-actions {
+    margin: 12px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#replymind-modal-msg {
+    font-size: 12px;
+    color: #d63638;
+}
