@@ -46,13 +46,22 @@ class ReplyMind_Public {
             return;
         }
 
-        if ( empty( ReplyMind_Utils::get_api_key() ) ) {
+        if ( empty( ReplyMind_Utils::get_api_key() ) && ! ReplyMind_Utils::ai_client_available() ) {
             update_comment_meta( $comment_id, '_replymind_error', __( 'Missing API key.', 'replymind-ai-comment-responder' ) );
             return;
         }
 
-        // Defer the AI API call so the visitor's page loads immediately.
-        wp_schedule_single_event( time(), 'replymind_process_comment', array( $comment_id ) );
+        // Reply Scheduling (Advanced Settings): delay Auto Mode replies so
+        // they don't appear instant. Suggestion Mode still drafts immediately
+        // so authors can review without waiting.
+        $delay        = 0;
+        $settings     = ReplyMind_Utils::get_settings();
+        $pro_settings = ReplyMind_Utils::get_pro_settings();
+        if ( class_exists( 'ReplyMind_Scheduler' ) ) {
+            $delay = ReplyMind_Scheduler::get_delay_seconds( $settings, $pro_settings );
+        }
+
+        wp_schedule_single_event( time() + max( 0, $delay ), 'replymind_process_comment', array( $comment_id ) );
     }
 
     /**
@@ -93,10 +102,38 @@ class ReplyMind_Public {
         $api_key  = ReplyMind_Utils::get_api_key();
         $settings = ReplyMind_Utils::get_settings();
 
-        if ( empty( $api_key ) ) {
+        if ( empty( $api_key ) && ! ReplyMind_Utils::ai_client_available() ) {
             update_comment_meta( $comment_id, '_replymind_error', __( 'Missing API key.', 'replymind-ai-comment-responder' ) );
             return;
         }
+
+        // Advanced pipeline: per-post overrides → category-provider →
+        // sentiment → rules → generation.
+        $pro_settings = ReplyMind_Utils::get_pro_settings();
+        $settings     = ReplyMind_PerPostSettings::apply( $settings, (int) $comment->comment_post_ID );
+        $settings     = ReplyMind_Utils::apply_category_provider( $settings, (int) $comment->comment_post_ID, $pro_settings );
+
+        if ( ! empty( $pro_settings['sentiment_enabled'] ) ) {
+            $sentiment_result = ReplyMind_Sentiment::evaluate( $comment, $settings, $pro_settings );
+            $settings         = $sentiment_result['settings'];
+            if ( 'skip' === $sentiment_result['action'] ) {
+                update_comment_meta( $comment_id, '_replymind_processed', '1' );
+                return;
+            }
+            if ( 'flag' === $sentiment_result['action'] ) {
+                update_comment_meta( $comment_id, '_replymind_flagged', '1' );
+            }
+        }
+
+        $rule_result = ReplyMind_Reply_Rules::evaluate( $comment, $settings );
+        if ( 'skip' === $rule_result['action'] ) {
+            update_comment_meta( $comment_id, '_replymind_processed', '1' );
+            return;
+        }
+        if ( 'flag' === $rule_result['action'] ) {
+            update_comment_meta( $comment_id, '_replymind_flagged', '1' );
+        }
+        $settings = $rule_result['settings'];
 
         $reply_text = ReplyMind_Utils::generate_reply_text( $comment, $settings, $api_key );
 
@@ -114,6 +151,12 @@ class ReplyMind_Public {
             }
         } else {
             update_comment_meta( $comment_id, '_replymind_pending_reply', wp_kses_post( $reply_text ) );
+
+            if ( ! empty( $pro_settings['email_approval_enabled'] ) ) {
+                $post      = get_post( (int) $comment->comment_post_ID );
+                $author_id = $post ? (int) $post->post_author : 0;
+                ReplyMind_EmailApproval::send_approval_email( $comment, $reply_text, $author_id );
+            }
         }
 
         update_comment_meta( $comment_id, '_replymind_processed', '1' );

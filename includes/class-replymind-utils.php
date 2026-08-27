@@ -5,8 +5,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class ReplyMind_Utils {
+    /**
+     * Returns the configured API key.
+     *
+     * Filterable via `replymind_api_key` so external systems (WordPress 7.0+
+     * AI Client, secrets managers, or environment-variable providers) can
+     * inject the key without it being stored as a plain option.
+     */
     public static function get_api_key() {
-        return trim( get_option( 'replymind_api_key', '' ) );
+        $key = trim( (string) get_option( 'replymind_api_key', '' ) );
+        return (string) apply_filters( 'replymind_api_key', $key );
     }
 
     /**
@@ -31,7 +39,7 @@ class ReplyMind_Utils {
             'mode'            => 'suggestion',
             'tone'            => 'professional',
             'provider'        => 'openai',
-            'model'           => 'gpt-4o-mini',
+            'model'           => 'gpt-5-mini',
             'response_length' => 'short',
             'language'        => 'auto',
             'prompt'          => __( 'Reply professionally and helpfully to blog comments.', 'replymind-ai-comment-responder' ),
@@ -45,22 +53,41 @@ class ReplyMind_Utils {
 
         $output['enabled']  = isset( $input['enabled'] ) && '1' === $input['enabled'] ? '1' : '0';
         $output['mode']     = isset( $input['mode'] ) && in_array( $input['mode'], array( 'suggestion', 'auto' ), true ) ? $input['mode'] : 'suggestion';
-        $output['provider'] = isset( $input['provider'] ) && in_array( $input['provider'], array( 'openai', 'claude' ), true ) ? $input['provider'] : 'openai';
+        $output['provider'] = isset( $input['provider'] ) && in_array( $input['provider'], array( 'openai', 'claude', 'gemini' ), true ) ? $input['provider'] : 'openai';
 
-        $valid_tones = array( 'professional', 'friendly', 'casual', 'empathetic', 'formal' );
+        $valid_tones = array( 'professional', 'friendly', 'casual', 'empathetic', 'formal', 'concise' );
         $output['tone'] = isset( $input['tone'] ) && in_array( $input['tone'], $valid_tones, true ) ? $input['tone'] : 'professional';
 
-        $openai_models = array( 'gpt-4o-mini', 'gpt-3.5-turbo', 'gpt-4o', 'gpt-4-turbo', 'gpt-4' );
+        $openai_models = array(
+            'gpt-5',
+            'gpt-5-mini',
+            'gpt-5-nano',
+            'gpt-4o-mini',
+            'gpt-3.5-turbo',
+            'gpt-4o',
+            'gpt-4-turbo',
+            'gpt-4',
+        );
         $claude_models = array(
             'claude-haiku-4-5-20251001',
             'claude-sonnet-4-6',
+            'claude-opus-4-8',
+            'claude-opus-4-7',
             'claude-opus-4-6',
+        );
+        $gemini_models = array(
+            'gemini-2.5-flash-lite',
+            'gemini-2.5-flash',
+            'gemini-2.5-pro',
+            'gemini-3-pro',
         );
 
         if ( 'claude' === $output['provider'] ) {
             $output['model'] = isset( $input['model'] ) && in_array( $input['model'], $claude_models, true ) ? $input['model'] : 'claude-sonnet-4-6';
+        } elseif ( 'gemini' === $output['provider'] ) {
+            $output['model'] = isset( $input['model'] ) && in_array( $input['model'], $gemini_models, true ) ? $input['model'] : 'gemini-2.5-flash';
         } else {
-            $output['model'] = isset( $input['model'] ) && in_array( $input['model'], $openai_models, true ) ? $input['model'] : 'gpt-4o-mini';
+            $output['model'] = isset( $input['model'] ) && in_array( $input['model'], $openai_models, true ) ? $input['model'] : 'gpt-5-mini';
         }
 
         $valid_lengths = array( 'short', 'medium', 'detailed' );
@@ -137,9 +164,163 @@ class ReplyMind_Utils {
             'casual'       => __( 'Use a casual and approachable tone.', 'replymind-ai-comment-responder' ),
             'empathetic'   => __( 'Use an empathetic and understanding tone, acknowledging the commenter\'s perspective and feelings.', 'replymind-ai-comment-responder' ),
             'formal'       => __( 'Use a formal and authoritative tone suitable for academic or corporate audiences.', 'replymind-ai-comment-responder' ),
+            'concise'      => __( 'Be very concise: reply in 1-2 short sentences only, no padding.', 'replymind-ai-comment-responder' ),
         );
 
         return isset( $instructions[ $tone ] ) ? $instructions[ $tone ] : $instructions['professional'];
+    }
+
+    /**
+     * Returns advanced settings (Reply Rules companion settings — sentiment,
+     * scheduler, email approval, WooCommerce, category-provider overrides,
+     * white-label). Kept under the `replymind_pro_settings` option name for
+     * backward compatibility with anyone who migrated from the pre-1.1 paid
+     * plugin — the name is historical, all features are now free.
+     */
+    public static function get_pro_settings() {
+        $defaults = array(
+            'per_post_enabled'          => '0',
+            'email_approval_enabled'    => '0',
+            'email_approval_recipient'  => get_option( 'admin_email', '' ),
+            'sentiment_enabled'         => '0',
+            'sentiment_negative_action' => 'flag',
+            'woocommerce_enabled'       => '0',
+            'schedule_enabled'          => '0',
+            'schedule_delay_hours'      => 1,
+            'multi_provider_enabled'    => '0',
+            'category_providers'        => array(),
+            'rules'                     => array(),
+        );
+        return wp_parse_args( get_option( 'replymind_pro_settings', array() ), $defaults );
+    }
+
+    public static function sanitize_pro_settings( $input ) {
+        $output = array();
+
+        $output['per_post_enabled']         = ! empty( $input['per_post_enabled'] ) ? '1' : '0';
+        $output['email_approval_enabled']   = ! empty( $input['email_approval_enabled'] ) ? '1' : '0';
+        $output['email_approval_recipient'] = isset( $input['email_approval_recipient'] )
+            ? sanitize_email( $input['email_approval_recipient'] )
+            : get_option( 'admin_email' );
+        $output['sentiment_enabled']        = ! empty( $input['sentiment_enabled'] ) ? '1' : '0';
+        $output['woocommerce_enabled']      = ! empty( $input['woocommerce_enabled'] ) ? '1' : '0';
+        $output['schedule_enabled']         = ! empty( $input['schedule_enabled'] ) ? '1' : '0';
+        $output['schedule_delay_hours']     = isset( $input['schedule_delay_hours'] )
+            ? min( 168, max( 1, absint( $input['schedule_delay_hours'] ) ) )
+            : 1;
+        $output['multi_provider_enabled']   = ! empty( $input['multi_provider_enabled'] ) ? '1' : '0';
+
+        $valid_actions = array( 'flag', 'skip', 'empathetic' );
+        $output['sentiment_negative_action'] = isset( $input['sentiment_negative_action'] ) && in_array( $input['sentiment_negative_action'], $valid_actions, true )
+            ? $input['sentiment_negative_action']
+            : 'flag';
+
+        // Preserve rules — managed separately by the Reply Rules AJAX handlers.
+        $existing        = self::get_pro_settings();
+        $output['rules'] = $existing['rules'];
+
+        // Sanitize category_providers (provider + model per term across ANY
+        // public taxonomy — blog categories, WooCommerce product categories,
+        // custom taxonomies, etc.). Legacy rows saved before 1.1 have only
+        // `category_id` set; we migrate those to the new shape at load time.
+        $output['category_providers'] = array();
+        $allowed_providers = array( 'openai', 'claude', 'gemini' );
+        $allowed_openai    = array( 'gpt-5', 'gpt-5-mini', 'gpt-5-nano', 'gpt-4o-mini', 'gpt-3.5-turbo', 'gpt-4o', 'gpt-4-turbo', 'gpt-4' );
+        $allowed_claude    = array( 'claude-haiku-4-5-20251001', 'claude-sonnet-4-6', 'claude-opus-4-8', 'claude-opus-4-7', 'claude-opus-4-6' );
+        $allowed_gemini    = array( 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-3-pro' );
+
+        // Allow any registered public taxonomy — WP core `category`,
+        // WooCommerce `product_cat`, and every custom taxonomy the site
+        // has declared as public.
+        $allowed_taxonomies = get_taxonomies( array( 'public' => true ), 'names' );
+
+        if ( ! empty( $input['category_providers'] ) && is_array( $input['category_providers'] ) ) {
+            foreach ( $input['category_providers'] as $mapping ) {
+                // Accept both new format (taxonomy + term_id) and legacy
+                // format (category_id only, from pre-1.1 saved data).
+                $term_id  = absint( $mapping['term_id'] ?? $mapping['category_id'] ?? 0 );
+                $taxonomy = isset( $mapping['taxonomy'] ) ? sanitize_key( $mapping['taxonomy'] ) : 'category';
+
+                // Guard against a form submission naming an unknown or
+                // non-public taxonomy.
+                if ( ! in_array( $taxonomy, $allowed_taxonomies, true ) ) {
+                    continue;
+                }
+
+                $prov   = isset( $mapping['provider'] ) && in_array( $mapping['provider'], $allowed_providers, true )
+                    ? $mapping['provider']
+                    : '';
+                $model  = isset( $mapping['model'] ) ? sanitize_text_field( $mapping['model'] ) : '';
+
+                if ( 'openai' === $prov && ! in_array( $model, $allowed_openai, true ) ) {
+                    $model = 'gpt-5-mini';
+                }
+                if ( 'claude' === $prov && ! in_array( $model, $allowed_claude, true ) ) {
+                    $model = 'claude-sonnet-4-6';
+                }
+                if ( 'gemini' === $prov && ! in_array( $model, $allowed_gemini, true ) ) {
+                    $model = 'gemini-2.5-flash';
+                }
+
+                if ( $term_id && $prov && $model ) {
+                    $output['category_providers'][] = array(
+                        'taxonomy' => $taxonomy,
+                        'term_id'  => $term_id,
+                        'provider' => $prov,
+                        'model'    => $model,
+                    );
+                }
+            }
+        }
+
+        return $output;
+    }
+
+    /**
+     * Applies a per-taxonomy-term provider/model override, if any mapping
+     * matches a term on the comment's post. First matching mapping wins.
+     *
+     * Supports every public taxonomy — blog `category`, WooCommerce
+     * `product_cat`, and any custom taxonomy registered by the site.
+     * Legacy rows saved before 1.1 stored only `category_id`; those are
+     * treated as belonging to the `category` taxonomy.
+     */
+    public static function apply_category_provider( $settings, $post_id, $pro_settings ) {
+        if ( empty( $pro_settings['multi_provider_enabled'] ) ) {
+            return $settings;
+        }
+        $mappings = isset( $pro_settings['category_providers'] ) ? (array) $pro_settings['category_providers'] : array();
+        if ( empty( $mappings ) ) {
+            return $settings;
+        }
+
+        foreach ( $mappings as $mapping ) {
+            $term_id  = isset( $mapping['term_id'] )
+                ? (int) $mapping['term_id']
+                : (int) ( $mapping['category_id'] ?? 0 );
+            $taxonomy = isset( $mapping['taxonomy'] )
+                ? (string) $mapping['taxonomy']
+                : 'category';
+
+            if ( ! $term_id ) {
+                continue;
+            }
+
+            if ( has_term( $term_id, $taxonomy, (int) $post_id ) ) {
+                if ( ! empty( $mapping['provider'] ) ) {
+                    $settings['provider'] = $mapping['provider'];
+                }
+                if ( ! empty( $mapping['model'] ) ) {
+                    $settings['model'] = $mapping['model'];
+                }
+                break;
+            }
+        }
+        return $settings;
+    }
+
+    public static function is_woocommerce_active() {
+        return class_exists( 'WooCommerce' );
     }
 
     /**
@@ -263,135 +444,70 @@ class ReplyMind_Utils {
     /**
      * Calls the AI API. Returns the reply text string, or WP_Error on failure.
      */
+    /**
+     * True when the site is running WordPress 7.0+ with the AI Client API and
+     * AI features are enabled for the current request.
+     */
+    public static function ai_client_available() {
+        return function_exists( 'wp_supports_ai' )
+            && function_exists( 'wp_ai_client_prompt' )
+            && wp_supports_ai();
+    }
+
+    /**
+     * Generates the reply text via the built-in WordPress 7.0+ AI Client.
+     *
+     * When the client is available WordPress core owns provider config and
+     * key storage (Settings → AI), so we do not read our own `replymind_api_key`
+     * option — we just describe what we want and let core route the request.
+     *
+     * @return string|WP_Error
+     */
+    public static function call_via_wp_ai_client( $system, $user, $provider, $model ) {
+        try {
+            $builder = wp_ai_client_prompt( (string) $user );
+
+            $builder->using_system_instruction( (string) $system )
+                    ->using_max_tokens( 300 );
+
+            if ( ! empty( $provider ) ) {
+                // Core accepts "openai" / "anthropic" / "google" as provider ids.
+                $core_provider = ( 'claude' === $provider ) ? 'anthropic' : ( ( 'gemini' === $provider ) ? 'google' : 'openai' );
+                $builder->using_provider( $core_provider );
+            }
+            if ( ! empty( $model ) ) {
+                $builder->using_model_preference( (string) $model );
+            }
+
+            $result = $builder->generate_text();
+        } catch ( \Throwable $e ) {
+            return new WP_Error( 'ai_client_error', $e->getMessage() );
+        }
+
+        if ( is_wp_error( $result ) ) {
+            return $result;
+        }
+        if ( ! is_string( $result ) || '' === trim( $result ) ) {
+            return new WP_Error( 'api_parse_error', __( 'AI Client returned an empty response.', 'replymind-ai-comment-responder' ) );
+        }
+        return trim( $result );
+    }
+
     public static function call_ai_api( $system, $user, $api_key, $provider, $model ) {
-        if ( 'claude' === $provider ) {
-            $request_body = wp_json_encode(
-                array(
-                    'model'      => sanitize_text_field( $model ),
-                    'system'     => $system,
-                    'messages'   => array(
-                        array(
-                            'role'    => 'user',
-                            'content' => $user,
-                        ),
-                    ),
-                    'max_tokens' => 300,
-                )
+        // ReplyMind 1.1+ requires WordPress 7.0's AI Client. Provider config
+        // and API keys are managed centrally by WP core (Settings → AI); the
+        // $api_key parameter is retained only for backward-compat with older
+        // callers and is intentionally unused.
+        unset( $api_key );
+
+        if ( ! self::ai_client_available() ) {
+            return new WP_Error(
+                'ai_client_unavailable',
+                __( 'The WordPress AI Client is not available on this site. Enable AI features in your WordPress settings (Settings → AI) or check that WP_AI_SUPPORT is not disabled.', 'replymind-ai-comment-responder' )
             );
-            $url = 'https://api.anthropic.com/v1/messages';
-        } else {
-            $request_body = wp_json_encode(
-                array(
-                    'model'    => sanitize_text_field( $model ),
-                    'messages' => array(
-                        array(
-                            'role'    => 'system',
-                            'content' => $system,
-                        ),
-                        array(
-                            'role'    => 'user',
-                            'content' => $user,
-                        ),
-                    ),
-                    'max_tokens' => 300,
-                )
-            );
-            $url = 'https://api.openai.com/v1/chat/completions';
         }
 
-        $headers = array(
-            'Content-Type' => 'application/json',
-        );
-
-        if ( 'claude' === $provider ) {
-            $headers['x-api-key']        = $api_key;
-            $headers['anthropic-version'] = '2023-06-01';
-        } else {
-            $headers['Authorization'] = 'Bearer ' . $api_key;
-        }
-
-        $response = wp_remote_post(
-            $url,
-            array(
-                'headers' => $headers,
-                'body'    => $request_body,
-                'timeout' => 20,
-            )
-        );
-
-        if ( is_wp_error( $response ) ) {
-            return new WP_Error( 'api_request_failed', $response->get_error_message() );
-        }
-
-        $http_code = wp_remote_retrieve_response_code( $response );
-        $body      = wp_remote_retrieve_body( $response );
-
-        if ( 200 !== $http_code ) {
-            /* translators: %d: HTTP response status code */
-            $message = sprintf( __( 'AI service returned HTTP %d.', 'replymind-ai-comment-responder' ), $http_code );
-
-            // Try to surface a useful, bounded snippet of the upstream error
-            // without echoing the full payload (which can include request
-            // metadata, org IDs, or model strings).
-            if ( ! empty( $body ) ) {
-                $detail = '';
-                $parsed = json_decode( $body, true );
-                if ( is_array( $parsed ) ) {
-                    if ( isset( $parsed['error']['message'] ) && is_string( $parsed['error']['message'] ) ) {
-                        $detail = $parsed['error']['message'];
-                    } elseif ( isset( $parsed['error'] ) && is_string( $parsed['error'] ) ) {
-                        $detail = $parsed['error'];
-                    } elseif ( isset( $parsed['message'] ) && is_string( $parsed['message'] ) ) {
-                        $detail = $parsed['message'];
-                    }
-                }
-
-                if ( '' === $detail ) {
-                    $detail = wp_strip_all_tags( $body );
-                }
-
-                // Cap the snippet to keep error meta from bloating.
-                if ( strlen( $detail ) > 300 ) {
-                    $detail = substr( $detail, 0, 300 ) . '…';
-                }
-
-                if ( '' !== $detail ) {
-                    $message .= ' ' . $detail;
-                }
-            }
-            return new WP_Error( 'api_response_error', $message );
-        }
-
-        $data = json_decode( $body, true );
-
-        if ( json_last_error() !== JSON_ERROR_NONE ) {
-            return new WP_Error( 'api_parse_error', __( 'Unable to parse AI response.', 'replymind-ai-comment-responder' ) );
-        }
-
-        if ( 'claude' === $provider ) {
-            if ( empty( $data['content'] ) || ! is_array( $data['content'] ) ) {
-                return new WP_Error( 'api_parse_error', __( 'Unable to parse AI response.', 'replymind-ai-comment-responder' ) );
-            }
-
-            $reply_text = '';
-            foreach ( $data['content'] as $block ) {
-                if ( is_array( $block ) && isset( $block['type'], $block['text'] ) && 'text' === $block['type'] ) {
-                    $reply_text .= $block['text'];
-                }
-            }
-
-            if ( '' === trim( $reply_text ) ) {
-                return new WP_Error( 'api_parse_error', __( 'Unable to parse AI response.', 'replymind-ai-comment-responder' ) );
-            }
-
-            return trim( $reply_text );
-        }
-
-        if ( empty( $data['choices'][0]['message']['content'] ) ) {
-            return new WP_Error( 'api_parse_error', __( 'Unable to parse AI response.', 'replymind-ai-comment-responder' ) );
-        }
-
-        return trim( $data['choices'][0]['message']['content'] );
+        return self::call_via_wp_ai_client( $system, $user, $provider, $model );
     }
 
     /**

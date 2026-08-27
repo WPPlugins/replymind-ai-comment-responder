@@ -91,3 +91,339 @@
     font-size: 12px;
     color: #d63638;
 }
+
+/* Flagged status + sentiment badges (Advanced Settings — Rules & Sentiment). */
+.replymind-status-flagged { background: #fff3cd; color: #664d03; border: 1px solid #ffe082; }
+
+.replymind-sentiment {
+    display: inline-block;
+    margin-top: 3px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 11px;
+    line-height: 1.4;
+}
+.replymind-sentiment-positive { background: #d1e7dd; color: #0a3622; }
+.replymind-sentiment-negative { background: #f8d7da; color: #842029; }
+.replymind-sentiment-neutral  { background: #e2e3e5; color: #41464b; }
+
+/* Settings page — tab wrapper and section divider. */
+.replymind-tab-wrapper       { margin-bottom: 0; }
+.replymind-tab-body          { background: #fff; border: 1px solid #c3c4c7; border-top: none; padding: 20px 24px; }
+.replymind-section-divider   { margin: 32px 0 24px; border: 0; border-top: 1px solid #dcdcde; }
+
+/* Tab panes — all rendered up front, only the active one visible. This
+   eliminates the page-reload feel entirely: switching tabs is a pure CSS
+   toggle. `hidden` attribute would be cleaner but WP admin CSS sometimes
+   overrides display on class-based rules; explicit display rules win. */
+.replymind-tab-pane          { display: none; }
+.replymind-tab-pane.is-active { display: block; }
+
+/* AI Client status indicator on the API Key row. */
+.replymind-ai-status-ok      { color: #1f7a1f; font-weight: 600; }
+.replymind-ai-status-warn    { color: #b26200; font-weight: 600; }
+
+/* Note: the sidebar menu-icon styling lives in admin/css/replymind-menu.css
+   and is enqueued globally on admin_enqueue_scripts (not just this page). */
+
+/* Advanced Settings section — visual accent so it reads as distinct from
+   Core Settings. The `:has()` selector styles the H2 rendered by the
+   Settings API (which we can't wrap directly) whenever it is immediately
+   followed by our marker div. */
+.replymind-advanced-intro                     { margin: 0 0 18px; padding: 12px 16px; background: #f6f5ff; border-left: 4px solid #6a36c9; border-radius: 3px; }
+.replymind-advanced-intro p                   { margin: 0; color: #3c434a; font-size: 13px; }
+h2:has(+ .replymind-advanced-intro)           { color: #1d2327; padding-left: 12px; border-left: 4px solid #6a36c9; margin-top: 32px; }
+.replymind-advanced-intro + .form-table tr    { border-top: 1px solid #f0f0f1; }
+.replymind-advanced-intro + .form-table tr:first-child { border-top: 0; }
+.replymind-advanced-intro + .form-table th    { padding-top: 24px; padding-bottom: 24px; }
+.replymind-advanced-intro + .form-table td    { padding-top: 24px; padding-bottom: 24px; }
+
+/* Info-icon tooltip. Pure CSS — reveals on hover or keyboard focus.
+   IMPORTANT: dashicons render their glyph via ::before, so we must NOT
+   set ::before here. The tooltip body uses ::after only. */
+.replymind-tip {
+    color: #6a36c9 !important;
+    cursor: help;
+    font-size: 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    line-height: 1 !important;
+    vertical-align: middle;
+    position: relative;
+    display: inline-block;
+    margin-left: 0;
+    outline: none;
+}
+.replymind-tip:hover, .replymind-tip:focus { color: #4d1fa8 !important; }
+.replymind-tip::after {
+    content: attr(data-rm-tip);
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    background: #1d2327;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 1.55;
+    font-weight: 400;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    white-space: normal;
+    width: 300px;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,.24);
+    transition: opacity .12s ease, visibility .12s ease;
+    text-transform: none;
+    letter-spacing: 0;
+}
+.replymind-tip:hover::after, .replymind-tip:focus::after {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Welcome banner + guided-tour entry point. Shown at the top of the
+   Settings tab until the user takes the tour or dismisses it. */
+.replymind-welcome-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 24px;
+    margin: 0 0 24px;
+    background: linear-gradient(135deg, #6a36c9 0%, #8358d7 100%);
+    color: #fff;
+    border-radius: 6px;
+    box-shadow: 0 4px 14px rgba(106, 54, 201, .18);
+    flex-wrap: wrap;
+}
+.replymind-welcome-body h3 {
+    margin: 0 0 6px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+}
+.replymind-welcome-body p {
+    margin: 0;
+    color: rgba(255, 255, 255, .92);
+    font-size: 13px;
+    max-width: 560px;
+}
+.replymind-welcome-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+.replymind-welcome-actions .button-primary {
+    background: #fff;
+    color: #6a36c9;
+    border-color: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.1);
+    font-weight: 600;
+}
+.replymind-welcome-actions .button-primary:hover,
+.replymind-welcome-actions .button-primary:focus {
+    background: #f6f5ff;
+    color: #4d1fa8;
+    border-color: #f6f5ff;
+}
+.replymind-welcome-dismiss {
+    color: rgba(255, 255, 255, .85) !important;
+    text-decoration: underline;
+    font-size: 12px;
+}
+.replymind-welcome-dismiss:hover, .replymind-welcome-dismiss:focus {
+    color: #fff !important;
+}
+
+/* WordPress pointer overrides — brand-tint the highlight and body. */
+.wp-pointer.replymind-pointer .wp-pointer-content h3 {
+    background: #6a36c9;
+    border-color: #6a36c9;
+}
+.wp-pointer.replymind-pointer .wp-pointer-content h3::before { color: #6a36c9; }
+.wp-pointer.replymind-pointer.wp-pointer-top .wp-pointer-arrow-inner,
+.wp-pointer.replymind-pointer.wp-pointer-undefined .wp-pointer-arrow-inner {
+    border-bottom-color: #6a36c9;
+}
+
+/* Make the pointer's outer frame and arrow transparent to pointer events,
+   so any leftover / orphan pointer overlay never intercepts clicks meant
+   for the tab below. The content area is re-enabled explicitly so its
+   Skip / Back / Next / Done buttons stay clickable while the tour is
+   actively open. This is the belt-and-braces fix for the tab double-click
+   bug — even if the JS cleanup fails, the overlay is click-through. */
+.wp-pointer                { pointer-events: none; }
+.wp-pointer .wp-pointer-content { pointer-events: auto; }
+
+/* Multi-Provider by Category — repeatable row of dropdowns. */
+#rm-cat-providers           { margin-top: 8px; }
+.rm-cat-row                 { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.rm-cat-row .rm-cat-category { width: 180px; }
+.rm-cat-row .rm-cat-provider { width: 130px; }
+.rm-cat-row .rm-cat-model    { width: 230px; }
+#rm-add-cat-provider        { margin-top: 4px; }
+
+/* Analytics tab (Advanced Settings → Analytics). */
+.rm-analytics-heading      { margin-top: 0; }
+.rm-analytics-cards        { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; }
+.rm-analytics-card         { background: #f6f7f7; border: 1px solid #c3c4c7; border-radius: 4px; padding: 18px 22px; min-width: 140px; flex: 1; }
+.rm-analytics-card .rm-card-num   { font-size: 36px; font-weight: 700; line-height: 1; color: #1d2327; margin: 0 0 4px; }
+.rm-analytics-card .rm-card-label { font-size: 12px; color: #646970; margin: 0; }
+
+.rm-chart-wrap             { margin-bottom: 28px; }
+.rm-chart-bars             { display: flex; align-items: flex-end; gap: 3px; height: 100px; border-bottom: 1px solid #c3c4c7; padding-bottom: 2px; }
+.rm-chart-bar              { flex: 1; background: #2271b1; border-radius: 2px 2px 0 0; min-height: 2px; position: relative; cursor: default; }
+.rm-chart-bar:hover::after { content: attr(data-tip); position: absolute; bottom: 105%; left: 50%; transform: translateX(-50%); background: #1d2327; color: #fff; padding: 3px 7px; border-radius: 3px; font-size: 11px; white-space: nowrap; pointer-events: none; }
+.rm-chart-dates            { display: flex; justify-content: space-between; font-size: 10px; color: #646970; margin-top: 4px; }
+
+.rm-two-col                { display: flex; gap: 24px; flex-wrap: wrap; }
+.rm-two-col > div          { flex: 1; min-width: 280px; }
+
+.rm-sentiment-bar          { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.rm-sentiment-bar .rm-sb-label { width: 72px; font-size: 13px; color: #1d2327; }
+.rm-sentiment-bar .rm-sb-track { flex: 1; background: #f0f0f1; border-radius: 3px; height: 14px; overflow: hidden; }
+.rm-sentiment-bar .rm-sb-fill  { height: 100%; border-radius: 3px; transition: width .3s; }
+.rm-sentiment-bar .rm-sb-count { width: 32px; text-align: right; font-size: 12px; color: #646970; }
+.rm-fill-pos { background: #00a32a; }
+.rm-fill-neu { background: #9ca3af; }
+.rm-fill-neg { background: #d63638; }
+
+/* Reply Rules tab — original per-row toggle + tag pills + modal. */
+#replymind-rules-table th, #replymind-rules-table td { vertical-align: middle; }
+#replymind-rules-table .col-order  { width: 36px; text-align: center; cursor: grab; }
+#replymind-rules-table .col-toggle { width: 60px; text-align: center; }
+#replymind-rules-table .col-action { width: 110px; }
+#replymind-rules-table .col-ops    { width: 120px; text-align: right; }
+
+.replymind-rule-toggle       { display: inline-block; cursor: pointer; background: #c3c4c7; border-radius: 20px; width: 38px; height: 22px; position: relative; transition: background .2s; }
+.replymind-rule-toggle.active { background: #00a32a; }
+.replymind-rule-toggle span  { display: block; width: 16px; height: 16px; background: #fff; border-radius: 50%; position: absolute; top: 3px; left: 3px; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.replymind-rule-toggle.active span { left: 19px; }
+
+.replymind-tag-skip   { background: #f8d7da; color: #842029; padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+.replymind-tag-flag   { background: #fff3cd; color: #664d03; padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+.replymind-tag-tone   { background: #cff4fc; color: #055160; padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+.replymind-tag-prompt { background: #d1e7dd; color: #0a3622; padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+
+#replymind-rule-modal-wrap        { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); z-index: 999999; align-items: center; justify-content: center; }
+#replymind-rule-modal-wrap.open   { display: flex; }
+#replymind-rule-modal             { background: #fff; border-radius: 4px; padding: 28px 28px 20px; width: 560px; max-width: 94vw; box-shadow: 0 8px 40px rgba(0,0,0,.3); position: relative; max-height: 90vh; overflow-y: auto; }
+#replymind-rule-modal h3          { margin: 0 0 18px; font-size: 15px; }
+#replymind-rule-modal label       { display: block; margin-bottom: 4px; font-weight: 600; font-size: 13px; }
+#replymind-rule-modal input[type=text], #replymind-rule-modal select, #replymind-rule-modal textarea { width: 100%; box-sizing: border-box; margin-bottom: 14px; }
+#replymind-rule-modal textarea    { resize: vertical; height: 80px; }
+#rm-action-value-wrap             { display: none; }
+
+.rm-rules-header                  { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.rm-rules-header h2               { margin: 0; }
+.rm-rules-empty-notice            { padding: 24px; text-align: center; color: #50575e; background: #f6f7f7; border: 1px dashed #c3c4c7; border-radius: 4px; }
+.rm-rules-modal-error             { color: #d63638; font-size: 12px; }
+.rm-rule-edit-btn                 { margin-right: 4px; }
+.rm-rule-delete-btn               { color: #a00; }
+
+/* Reply Rules tab — additional utility classes used by the merged plugin. */
+.rm-rules-add-wrap       { margin: 16px 0 24px; }
+.rm-rules-empty          { padding: 24px; text-align: center; color: #50575e; background: #f6f7f7; border: 1px dashed #c3c4c7; border-radius: 4px; }
+.rm-rule-row             { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #fff; border: 1px solid #dcdcde; border-radius: 4px; margin-bottom: 8px; }
+.rm-rule-row.disabled    { opacity: .55; }
+.rm-rule-drag            { cursor: move; color: #a7aaad; user-select: none; }
+.rm-rule-toggle          { }
+.rm-rule-label           { flex: 1; font-weight: 600; color: #1d2327; }
+.rm-rule-condition       { font-size: 12px; color: #646970; }
+.rm-rule-action          { font-size: 12px; color: #2271b1; }
+.rm-rule-actions         { display: flex; gap: 6px; }
+.rm-rules-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 999999; display: flex; align-items: center; justify-content: center; }
+.rm-rules-modal          { background: #fff; border-radius: 4px; padding: 24px; width: 560px; max-width: 92vw; box-shadow: 0 8px 40px rgba(0,0,0,.3); }
+.rm-rules-modal h3       { margin: 0 0 14px; font-size: 15px; color: #1d2327; }
+.rm-rules-modal-row      { margin-bottom: 12px; }
+.rm-rules-modal-row label { display: block; margin-bottom: 4px; font-size: 12px; color: #50575e; font-weight: 600; }
+.rm-rules-modal-row input[type=text], .rm-rules-modal-row select, .rm-rules-modal-row textarea { width: 100%; box-sizing: border-box; }
+.rm-rules-modal-actions  { margin-top: 16px; display: flex; align-items: center; gap: 8px; }
+.rm-rules-modal-msg      { font-size: 12px; color: #d63638; }
+
+/* Multisite network admin — table styling. */
+.rm-network-table        { width: 100%; margin-top: 12px; }
+.rm-network-status-active   { color: #1f7a1f; font-weight: 600; }
+.rm-network-status-inactive { color: #a7aaad; }
+.rm-network-push-actions { margin: 16px 0; display: flex; align-items: center; gap: 10px; }
+
+/* Legacy pro-preview classes retained for CSS backward-compat only —
+   the block was removed in 1.1 (all features are now free). */
+.replymind-pro-section {
+    margin-top: 32px;
+    padding: 20px 24px;
+    border: 1px solid #c3c4c7;
+    background: #fafbfc;
+    border-radius: 4px;
+}
+
+.replymind-pro-section h2 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.replymind-pro-section .replymind-pro-intro {
+    margin: 0 0 16px;
+    color: #50575e;
+    font-size: 13px;
+}
+
+.replymind-pro-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    background: #6a36c9;
+    color: #fff;
+}
+
+.replymind-pro-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+.replymind-pro-card {
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 4px;
+    position: relative;
+}
+
+.replymind-pro-card .replymind-pro-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 8px;
+}
+
+.replymind-pro-card h3 {
+    margin: 0;
+    font-size: 13px;
+    color: #1d2327;
+}
+
+.replymind-pro-card p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #50575e;
+}
+
+.replymind-pro-cta {
+    margin: 16px 0 0;
+    font-size: 13px;
+}

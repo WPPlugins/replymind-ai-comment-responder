@@ -6,9 +6,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class ReplyMind_Loader {
     public function run() {
-        add_action( 'admin_init', array( $this, 'register_privacy_policy_content' ) );
+        add_action( 'admin_init',                        array( $this, 'register_privacy_policy_content' ) );
         add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporter' ) );
-        add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'register_eraser' ) );
+        add_filter( 'wp_privacy_personal_data_erasers',  array( $this, 'register_eraser' ) );
+        add_filter( 'cron_schedules',                    array( $this, 'add_weekly_schedule' ) );
+    }
+
+    /**
+     * Registers a `weekly` interval so Pro features (and third-party callers)
+     * can schedule 7-day recurring events without redeclaring it.
+     */
+    public function add_weekly_schedule( $schedules ) {
+        if ( ! isset( $schedules['weekly'] ) ) {
+            $schedules['weekly'] = array(
+                'interval' => 7 * DAY_IN_SECONDS,
+                'display'  => __( 'Once Weekly', 'replymind-ai-comment-responder' ),
+            );
+        }
+        return $schedules;
     }
 
     /**
@@ -127,6 +142,9 @@ class ReplyMind_Loader {
             '_replymind_error',
             '_replymind_processed',
             '_replymind_reply_generated',
+            // Advanced-features meta (Rules, Sentiment) — introduced in 1.1.
+            '_replymind_sentiment',
+            '_replymind_flagged',
         );
 
         foreach ( $comments as $comment ) {

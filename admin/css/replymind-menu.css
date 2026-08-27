@@ -1,0 +1,38 @@
+/* ReplyMind sidebar menu icon.
+ *
+ * The source logo is a JPEG (no alpha channel), so pixels outside the
+ * rounded-square logo shape are solid black. Against WordPress's dark blue
+ * admin menu that reads as broken/jagged corners. We handle this by:
+ *
+ *   1. Setting a healthy `border-radius` on the <img> element to clip the
+ *      hard black corners.
+ *   2. Wrapping the icon in a subtle inset shadow that gives it a soft
+ *      "framed" look, so it reads as intentional branding rather than a
+ *      pasted-in graphic.
+ *   3. Forcing `opacity: 1` — WordPress default is ~0.6 for menu icons,
+ *      which mutes full-color brand images.
+ *
+ * Loaded globally on `admin_enqueue_scripts` because the sidebar shows on
+ * every admin screen, not just the plugin's own settings page.
+ */
+#toplevel_page_replymind-responder .wp-menu-image {
+    padding: 0 !important;
+}
+#toplevel_page_replymind-responder .wp-menu-image img {
+    opacity: 1 !important;
+    width: 22px;
+    height: 22px;
+    max-width: 22px;
+    padding: 0;
+    margin: 6px auto 0;
+    display: block;
+    border-radius: 5px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15), 0 1px 2px rgba(0, 0, 0, 0.3);
+    background: #1d2327; /* Matches the WP menu background so any residual JPEG edge blends in. */
+}
+#toplevel_page_replymind-responder.current .wp-menu-image img,
+#toplevel_page_replymind-responder.wp-has-current-submenu .wp-menu-image img,
+#toplevel_page_replymind-responder:hover .wp-menu-image img {
+    opacity: 1 !important;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 1px 3px rgba(0, 0, 0, 0.4);
+}
