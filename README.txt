@@ -4,7 +4,7 @@ Tags: comments, ai, openai, claude, gemini
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,15 +22,15 @@ ReplyMind integrates OpenAI (GPT), Anthropic Claude, and Google Gemini directly 
 **Core features:**
 
 * **Author-aware replies** — replies are attributed to the post author (with their avatar and name), not a generic site name
-* Supports OpenAI (GPT-5, GPT-5 Mini, GPT-5 Nano, GPT-4o, GPT-4o Mini, GPT-4 Turbo, GPT-4, GPT-3.5 Turbo), Anthropic Claude (Haiku 4.5, Sonnet 4.6, Opus 4.8, Opus 4.7, Opus 4.6), and Google Gemini (2.5 Flash Lite, 2.5 Flash, 2.5 Pro, 3 Pro)
-* Six reply tones: Professional, Friendly, Casual, Empathetic, Formal, Concise
-* Three response lengths: Short (2-3 sentences), Medium (1 paragraph), Detailed (2-3 paragraphs)
-* Reply language: Auto-detect or choose from 10 supported languages (English, Spanish, French, German, Italian, Portuguese, Hindi, Arabic, Japanese, Chinese)
-* Custom system prompt to tailor the AI instructions to your brand voice
-* AI Reply column in the Comments list showing draft status, published status, sentiment badge, flagged status, or errors at a glance
+* Supports **OpenAI** (GPT-5, GPT-5 Mini, GPT-5 Nano, GPT-4o, GPT-4o Mini, GPT-4 Turbo, GPT-4, GPT-3.5 Turbo), **Anthropic Claude** (Haiku 4.5, Sonnet 4.6, Opus 4.8, Opus 4.7, Opus 4.6), and **Google Gemini** (2.5 Flash Lite, 2.5 Flash, 2.5 Pro, 3 Pro)
+* **Six reply tones**: Professional, Friendly, Casual, Empathetic, Formal, Concise
+* **Three response lengths**: Short (2-3 sentences), Medium (1 paragraph), Detailed (2-3 paragraphs)
+* **Reply language**: Auto-detect or choose from 10 supported languages (English, Spanish, French, German, Italian, Portuguese, Hindi, Arabic, Japanese, Chinese)
+* **Custom system prompt** to tailor the AI instructions to your brand voice
+* **AI Reply column** in the Comments list showing draft status, published status, sentiment badge, flagged status, or errors at a glance
 * **Batch processing** — generate AI replies for hundreds or thousands of existing comments with a live progress bar
 * **Bulk publish** — publish all pending AI drafts in one click (Suggestion Mode)
-* Reply log — track every generated reply with timestamp, post, and full reply text
+* **Reply log** — track every generated reply with timestamp, post, and full reply text
 
 **Advanced features:**
 
@@ -54,7 +54,7 @@ ReplyMind integrates OpenAI (GPT), Anthropic Claude, and Google Gemini directly 
 
 ReplyMind 1.1+ does not call any external AI provider directly. All AI requests are routed through WordPress core's built-in AI Client API (`wp_ai_client_prompt()`, introduced in WordPress 7.0). The AI Client owns provider configuration, API-key storage, and the network calls; ReplyMind only provides the prompt and consumes the returned text.
 
-The provider you configure in **Settings → AI** (managed by WordPress core, not this plugin) will receive:
+The provider you configure in **Settings → Connectors** (managed by WordPress core, not this plugin) will receive:
 
 * The comment text.
 * The post context (title and short excerpt).
@@ -116,7 +116,7 @@ The reply is attributed to the post author: their WordPress display name, avatar
 
 = I see a provider/model mismatch warning. What do I do? =
 
-Go to **Settings > ReplyMind** and make sure the selected **Model** matches the selected **AI Provider**. OpenAI models start with `gpt-`, Claude models start with `claude-`, and Gemini models start with `gemini-`.
+Open the **ReplyMind** menu in your admin sidebar and make sure the selected **Model** matches the selected **AI Provider**. OpenAI models start with `gpt-`, Claude models start with `claude-`, and Gemini models start with `gemini-`.
 
 = How can I stop a specific comment from being sent to the AI? =
 
@@ -132,7 +132,7 @@ Use the `replymind_send_comment_data` filter in your theme's functions.php or a 
 
 = Does ReplyMind require the WordPress 7.0 AI Client? =
 
-Yes. ReplyMind 1.1+ requires WordPress 7.0 or later and uses the built-in AI Client (`wp_ai_client_prompt()`) exclusively — the plugin never calls OpenAI, Anthropic, or Google endpoints directly. Configure your provider once under **Settings → AI** and every AI-aware plugin (including ReplyMind) will use it. If AI features are disabled (`WP_AI_SUPPORT` defined as false, or `wp_supports_ai()` returning false via filter), ReplyMind will return an error explaining how to enable them. Sites on WordPress 6.x should stay on ReplyMind 1.0.0.
+Yes. ReplyMind 1.1+ requires WordPress 7.0 or later and uses the built-in AI Client (`wp_ai_client_prompt()`) exclusively — the plugin never calls OpenAI, Anthropic, or Google endpoints directly. Configure your provider once under **Settings → Connectors** and every AI-aware plugin (including ReplyMind) will use it. If AI features are disabled (`WP_AI_SUPPORT` defined as false, or `wp_supports_ai()` returning false via filter), ReplyMind will return an error explaining how to enable them. Sites on WordPress 6.x should stay on ReplyMind 1.0.0.
 
 = What are Reply Rules and how do I use them? =
 
@@ -172,20 +172,25 @@ When you activate ReplyMind for the first time, a welcome banner appears at the 
 
 == Screenshots ==
 
-1. Top-level ReplyMind menu in the WordPress admin sidebar (branded chat-bubble icon, positioned just below Comments).
-2. Settings tab - core configuration: WordPress AI Client status, provider preference, model, mode, tone, length, language, system prompt. Welcome banner at top on first install with "Take the tour" button.
-3. Advanced Settings section - Email Approval, Sentiment Detection, Reply Scheduling, Multi-Provider by Taxonomy (with grouped optgroups for every public taxonomy), WooCommerce Reviews. Info-icon (ⓘ) tooltips next to every option label.
-4. Reply Rules tab - drag-sortable rules with per-row toggle, action tags (Skip / Flag / Tone / Prompt+), and inline Add / Edit / Delete controls.
-5. Analytics tab - summary cards, 30-day activity chart, top posts by reply volume, sentiment breakdown bars, and recent error log.
-6. Comments list - AI Reply column shows draft status, published badge, flagged badge, sentiment badge, or error details at a glance.
-7. Edit & Publish modal - review and edit an AI draft before posting.
-8. Batch Process tab - generate replies for all existing comments with a live progress bar plus bulk-publish for pending drafts.
-9. Logs tab - full history of every generated reply with the reply text.
-10. Per-Post Settings meta box - override tone / mode / prompt for individual posts from the post editor.
-11. Email Approval message - one-click Approve or Reject email sent to the post author with a 48-hour token.
-12. Guided onboarding tour - 5-step WordPress-native pointer walkthrough on first activation.
+1. Settings tab. Welcome banner invites first-time users to take a 60-second tour. Core Settings show that ReplyMind auto-detected the WordPress AI Client — no plugin-side API key is needed. Provider, model (GPT-5 Mini), mode (Suggestion), tone (Professional), and length (Short) can all be configured with a single dropdown each.
+2. Reply Rules tab. Drag-sortable list of pre-generation rules. Each row has an on/off toggle, a human-readable label, and its matching condition summarised in-line. The five sample rules shown skip spam keywords, flag support complaints, switch to a friendly tone for praise, append a pricing prompt, and skip very short comments.
+3. Analytics tab. Summary cards across the top (Replies Published, Drafts Pending, Flagged, Errors) plus a 30-day activity chart, Top Posts by AI Replies list, and Sentiment Breakdown panel. Every metric is calculated locally in your WordPress database — no third-party analytics service is contacted.
+4. Batch Process tab. Generate AI replies for every existing comment in one run, bulk-publish all pending Suggestion Mode drafts in one click, and (via the optional demo-data helper) instantly populate the plugin with realistic settings, five example rules, and six sample comments so you can explore every feature immediately.
+5. Comments list with the "AI Reply" column added. At a glance you can see which comments have a Published reply, which have a Draft Ready (with the draft text preview inline in a yellow callout), and which failed with an API error. The ReplyMind sidebar item is highlighted — it lives as a top-level menu item, not buried under Settings.
+6. Edit AI Draft Reply modal. Clicking "Edit & Publish" on any Draft Ready row opens the AI-generated text in an inline modal so you can review, tweak, and publish without leaving the Comments screen.
 
 == Changelog ==
+
+= 1.1.1 =
+
+* **Multi-Provider by Taxonomy** — the category-override feature now supports every public taxonomy, not just blog categories. Assign a different AI provider/model per blog category, WooCommerce product category, product tag, or any custom taxonomy your site has registered. Grouped optgroup UI shows all taxonomies at once. Legacy category-only mappings migrate automatically.
+* Fix: the WooCommerce product-review processor now correctly recognises the WordPress 7.0 AI Client. On sites with no plugin-side API key (relying on core's provider config), product review replies no longer fail with a "Missing API key" error.
+* Fix: per-post meta box title shortened from "ReplyMind Pro — Reply Settings" to "ReplyMind Replies" so it fits the block-editor sidebar column on one line instead of wrapping across three.
+* Fix: option labels in the per-post meta box trimmed ("Enabled for this post" → "Enabled", "Auto Reply (post immediately)" → "Auto reply", etc.) to prevent horizontal scrolling in the narrow sidebar layout.
+* Improved sidebar menu icon rendering — rounded corners now clip cleanly against WordPress's dark blue admin menu, with a subtle frame and full opacity so the branded ReplyMind icon reads clearly.
+* Added a "Powered by ReplyMind" credit in the plugin's own admin footer, linking to the product page.
+* Removed the "White Label / Agency Mode" advanced setting. If you were relying on it, your custom branding will no longer apply after upgrading — ReplyMind now ships as a single consistent brand.
+* Docs: description clarity pass, added missing bold formatting on the core features list, and corrected stale "Settings → ReplyMind" references (the menu is now a top-level sidebar item as of 1.1.0).
 
 = 1.1.0 =
 
@@ -242,6 +247,9 @@ Platform requirements + architecture:
 * `replymind_send_comment_data` filter for developer control.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Multi-Provider now works with every public taxonomy — blog categories, WooCommerce product categories, and custom taxonomies. WooCommerce review processor AI Client fix. Cleaner per-post meta box that fits the block-editor sidebar. White Label mode removed.
 
 = 1.1.0 =
 **Requires WordPress 7.0+.** All Pro features (Rules, Sentiment, Email Approval, Scheduling, Analytics, WooCommerce, Multisite) are now free. New top-level menu, instant tab switching, guided tour. Configure a provider in Settings → Connectors. Sites on WordPress 6.x should stay on 1.0.0.

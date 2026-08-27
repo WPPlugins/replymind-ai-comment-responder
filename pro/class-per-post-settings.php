@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * ReplyMind Pro — Per-Post / Per-Author Settings Overrides
+ * ReplyMind — Per-Post Settings Overrides
  *
  * Adds a meta box to the post editor that lets authors configure
  * AI reply behaviour for individual posts, overriding the global defaults.
@@ -30,9 +30,13 @@ class ReplyMind_PerPostSettings {
     public function add_meta_box() {
         $post_types = get_post_types( array( 'public' => true ), 'names' );
         foreach ( $post_types as $post_type ) {
+            // Short title so it fits the narrow block-editor sidebar column
+            // without wrapping across two or three lines under the collapse
+            // chevron. The meta box ID keeps the legacy `pro_` prefix for
+            // backward compatibility with saved user meta.
             add_meta_box(
                 'replymind_pro_post_overrides',
-                __( 'ReplyMind Pro — Reply Settings', 'replymind-ai-comment-responder' ),
+                __( 'ReplyMind Replies', 'replymind-ai-comment-responder' ),
                 array( $this, 'render_meta_box' ),
                 $post_type,
                 'side',
@@ -51,6 +55,19 @@ class ReplyMind_PerPostSettings {
 
         wp_nonce_field( 'replymind_pro_post_overrides_' . $post->ID, '_replymind_overrides_nonce' );
 
+        // The block editor's meta-box column is narrow; force everything to
+        // shrink and clip cleanly instead of causing horizontal scroll.
+        echo '<style>
+            #replymind_pro_post_overrides .inside p { margin: 8px 0; }
+            #replymind_pro_post_overrides .inside select,
+            #replymind_pro_post_overrides .inside textarea {
+                max-width: 100%;
+                box-sizing: border-box;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        </style>';
+
         $enabled_override = isset( $overrides['enabled'] ) ? $overrides['enabled'] : '';
         $tone_override    = isset( $overrides['tone'] )    ? $overrides['tone']    : '';
         $mode_override    = isset( $overrides['mode'] )    ? $overrides['mode']    : '';
@@ -68,16 +85,16 @@ class ReplyMind_PerPostSettings {
 
         $mode_options = array(
             ''           => __( '— Use global setting —', 'replymind-ai-comment-responder' ),
-            'auto'       => __( 'Auto Reply (post immediately)', 'replymind-ai-comment-responder' ),
-            'suggestion' => __( 'Suggestion (save as draft)', 'replymind-ai-comment-responder' ),
+            'auto'       => __( 'Auto reply', 'replymind-ai-comment-responder' ),
+            'suggestion' => __( 'Suggestion (draft)', 'replymind-ai-comment-responder' ),
         );
         ?>
         <p style="margin-top:8px;">
             <label style="font-weight:600;display:block;margin-bottom:4px;"><?php esc_html_e( 'AI replies', 'replymind-ai-comment-responder' ); ?></label>
             <select name="replymind_override_enabled" style="width:100%;">
                 <option value="" <?php selected( $enabled_override, '' ); ?>><?php esc_html_e( '— Use global setting —', 'replymind-ai-comment-responder' ); ?></option>
-                <option value="1" <?php selected( $enabled_override, '1' ); ?>><?php esc_html_e( 'Enabled for this post', 'replymind-ai-comment-responder' ); ?></option>
-                <option value="0" <?php selected( $enabled_override, '0' ); ?>><?php esc_html_e( 'Disabled for this post', 'replymind-ai-comment-responder' ); ?></option>
+                <option value="1" <?php selected( $enabled_override, '1' ); ?>><?php esc_html_e( 'Enabled', 'replymind-ai-comment-responder' ); ?></option>
+                <option value="0" <?php selected( $enabled_override, '0' ); ?>><?php esc_html_e( 'Disabled', 'replymind-ai-comment-responder' ); ?></option>
             </select>
         </p>
 
