@@ -1698,7 +1698,7 @@ class ReplyMind_Admin {
         <h2 style="margin-top:0;"><?php esc_html_e( 'Batch Generate AI Replies', 'replymind-ai-comment-responder' ); ?></h2>
         <p><?php esc_html_e( 'Generate AI replies for all existing comments that have never been processed. Useful when you install the plugin on a blog that already has hundreds or thousands of comments.', 'replymind-ai-comment-responder' ); ?></p>
 
-        <?php if ( ! ReplyMind_Utils::is_enabled() || empty( $api_key ) ) : ?>
+        <?php if ( ! ReplyMind_Utils::is_enabled() || ( empty( $api_key ) && ! ReplyMind_Utils::ai_client_available() ) ) : ?>
             <div class="notice notice-error inline"><p>
                 <?php esc_html_e( 'The plugin must be enabled and an API key must be configured before running batch processing.', 'replymind-ai-comment-responder' ); ?>
                 <a href="<?php echo esc_url( admin_url( 'admin.php?page=replymind-responder&tab=settings' ) ); ?>">

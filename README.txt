@@ -14,6 +14,10 @@ AI comment replies via OpenAI, Claude, or Gemini. Rules, sentiment, scheduling, 
 
 ReplyMind integrates OpenAI (GPT), Anthropic Claude, and Google Gemini directly into your WordPress comment workflow. Generate thoughtful, on-topic replies to reader comments without leaving your admin dashboard. Replies are posted as the actual post author — complete with their avatar and name — making every response feel personal and authentic.
 
+**Watch a 2-minute demo:**
+
+https://youtu.be/ndzkVOmq_Rs
+
 **Two reply modes:**
 
 * **Suggestion Mode** — The AI drafts a reply. You review it, edit if needed, and publish with one click. Full control, none of the typing.
