@@ -4,7 +4,7 @@ Tags: comments, ai, openai, claude, gemini
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,10 @@ When you activate ReplyMind for the first time, a welcome banner appears at the 
 6. Edit AI Draft Reply modal. Clicking "Edit & Publish" on any Draft Ready row opens the AI-generated text in an inline modal so you can review, tweak, and publish without leaving the Comments screen.
 
 == Changelog ==
+
+= 1.1.3 =
+* Fix: Batch Process no longer asks for an API key when the WordPress 7.0 AI Client is available.
+* Added a demo video to the plugin description.
 
 = 1.1.1 =
 

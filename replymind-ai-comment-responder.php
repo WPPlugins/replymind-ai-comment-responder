@@ -3,7 +3,7 @@
  * Plugin Name: ReplyMind - AI Comment Responder
  * Plugin URI: https://wordpress.org/plugins/replymind-ai-comment-responder/
  * Description: Generate AI-powered comment replies with OpenAI, Anthropic Claude, or Google Gemini. Advanced rules, sentiment detection, email approval, scheduling, per-post overrides, WooCommerce review replies, analytics, white-label, and multisite — all included, free.
- * Version: 1.1.1
+ * Version: 1.1.3
  * Author: Approid Tech
  * Author URI: https://approidtech.com/
  * Text Domain: replymind-ai-comment-responder
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'REPLYMIND_VERSION' ) ) {
-    define( 'REPLYMIND_VERSION', '1.1.1' );
+    define( 'REPLYMIND_VERSION', '1.1.3' );
 }
 
 if ( ! defined( 'REPLYMIND_PLUGIN_DIR' ) ) {
